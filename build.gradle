@@ -1,0 +1,48 @@
+plugins {
+    id 'application'
+    id 'org.openjfx.javafxplugin' version '0.1.0'
+}
+
+repositories {
+    mavenCentral()
+}
+
+// jMonkeyEngineのバージョンを一括管理するための変数
+def jmeVersion = '3.6.1-stable'
+
+dependencies {
+    // 既存のライブラリ
+    implementation 'de.javagl:jgltf-model:2.0.4'
+
+    // jMonkeyEngine コア機能
+    implementation "org.jmonkeyengine:jme3-core:${jmeVersion}"
+    
+    // LWJGL3 レンダラー（3D描画エンジン）
+    implementation "org.jmonkeyengine:jme3-lwjgl3:${jmeVersion}"
+
+    // JavaFXやAWT/Swingなどの外部GUIと連携するためのコンテキスト
+    implementation "org.jmonkeyengine:jme3-desktop:${jmeVersion}"
+}
+
+javafx {
+    version = "21"
+    modules = [ 'javafx.controls', 'javafx.graphics' ]
+}
+
+application {
+    mainClass = 'com.hakoniwa3d.Launcher'
+}
+
+jar {
+    manifest {
+        attributes(
+            'Main-Class': 'com.hakoniwa3d.Launcher', 
+            'Class-Path': configurations.runtimeClasspath.files.collect { it.name }.join(' ')
+        )
+    }
+    from sourceSets.main.output
+    from {
+        configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) }
+    }
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
